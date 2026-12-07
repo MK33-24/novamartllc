@@ -1,0 +1,26 @@
+{
+  "name": "nova-mart",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "prisma db push --skip-generate && node prisma/seed.js && next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "postinstall": "prisma generate",
+    "setup": "prisma generate && prisma db push && node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "5.20.0",
+    "next": "14.2.15",
+    "pdfkit": "0.20.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.47",
+    "prisma": "5.20.0",
+    "tailwindcss": "3.4.14"
+  }
+}

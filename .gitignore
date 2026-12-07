@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# next.js build
+.next/
+out/
+
+# secrets - kokhono GitHub e jabe na
+.env
+.env*.local
+
+# local database & uploads
+prisma/dev.db
+prisma/dev.db-journal
+public/uploads/
+
+# misc
+.DS_Store
+npm-debug.log*

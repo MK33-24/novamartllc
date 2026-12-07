@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+// SQLite = kono extra install lagena. Website live korar age "postgresql" e change korben (README dekhun).
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String
+  price       Int
+  oldPrice    Int?
+  colors      String
+  sizes       String
+  description String   @default("")
+  image       String?
+  hue         Int      @default(300)
+  rating      Float    @default(0)
+  reviews     Int      @default(0)
+  active      Boolean  @default(true)
+  stock       Int      @default(20)
+  costPrice   Int      @default(0)
+  code        String   @default("")
+  material    String   @default("")
+  usage       String   @default("")
+  kind        String   @default("Single")
+  freeDelivery Boolean @default(false)
+  video        String  @default("")
+  colorImages  String  @default("")
+  comboItems  String   @default("")
+  colorNames  String   @default("")
+  sizeNote    String   @default("")
+  images      String   @default("")
+  createdAt   DateTime @default(now())
+  @@index([active, createdAt])
+  @@index([category])
+}
+
+model Category {
+  id        Int    @id @default(autoincrement())
+  name      String @unique
+  sortOrder Int    @default(0)
+  usesColor Boolean @default(true)
+  image     String  @default("")
+  @@index([sortOrder])
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  orderNo   String      @unique
+  name      String
+  mobile    String
+  address   String
+  payment   String
+  total     Int
+  status    String      @default("Pending")
+  discount      Int     @default(0)
+  deliveryFee   Int     @default(0)
+  paymentRef    String  @default("")
+  amountPaid    Int     @default(0)
+  courierCost   Int     @default(0)
+  packagingCost Int     @default(0)
+  otherExpense  Int     @default(0)
+  stockDeducted Boolean @default(true)
+  customerId    Int?
+  customer      Customer? @relation(fields: [customerId], references: [id])
+  courierName   String    @default("")
+  trackingId    String    @default("")
+  trackingUrl   String    @default("")
+  shipDate      DateTime?
+  courierNote   String    @default("")
+  logs          OrderStatusLog[]
+  notifications Notification[]
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([mobile])
+}
+
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   Int
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  name      String
+  price     Int
+  qty       Int
+  size      String
+  color     String
+  cost      Int    @default(0)
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  mobile    String   @unique
+  address   String
+  district  String   @default("")
+  thana     String   @default("")
+  passwordHash String @default("")
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model OrderStatusLog {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  createdAt DateTime @default(now())
+  @@index([orderId])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  @@index([orderId, read])
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  image     String
+  label     String   @default("")
+  title     String
+  subtitle  String   @default("")
+  btn1Text  String   @default("")
+  btn1Link  String   @default("")
+  btn2Text  String   @default("")
+  btn2Link  String   @default("")
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  @@index([active, sortOrder])
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}
+
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  mobile    String
+  createdAt DateTime @default(now())
+  @@index([mobile])
+}
